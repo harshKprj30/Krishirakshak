@@ -1,8 +1,6 @@
 # KrishiRakshak
 Detects crop leaf diseases from a photo (38 classes, 14 crops), estimates 3-day fungal risk from weather, and maps reported cases.
 
-![App screenshot](docs/screenshot.png)
-
 ## Tech Stack
 Python, PyTorch, timm (fine-tuned EfficientNet-B0), Streamlit, SQLAlchemy, Open-Meteo API
 
