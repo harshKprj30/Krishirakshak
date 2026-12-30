@@ -3,7 +3,12 @@ import store
 from model import predict
 from risk import forecast, level
 
-st.title("KrishiRakshak")
+st.set_page_config(page_title="KrishiRakshak", page_icon="🌿")
+st.title("🌿 KrishiRakshak")
+st.write("Upload a clear photo of one leaf to check for disease.")
+with st.expander("Supported crops"):
+    st.write("Apple, blueberry, cherry, corn, grape, orange, peach, bell pepper, "
+             "potato, raspberry, soybean, squash, strawberry, tomato")
 lat = st.number_input("Latitude", -90.0, 90.0, 28.67)
 lon = st.number_input("Longitude", -180.0, 180.0, 77.45)
 
