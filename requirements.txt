@@ -1,0 +1,9 @@
+torch
+timm
+scikit-learn
+joblib
+pillow
+numpy
+pandas
+requests
+streamlit

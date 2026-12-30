@@ -1,0 +1,1 @@
+{"classes": 38, "train_images": 8014, "lab": {"n": 1140, "accuracy": 0.944, "macro_f1": 0.944}, "field": {"n": 236, "accuracy": 0.585, "macro_f1": 0.584}}
