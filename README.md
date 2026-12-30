@@ -1,14 +1,20 @@
 # KrishiRakshak
 Detects crop leaf diseases from a photo (38 classes, 14 crops), estimates 3-day fungal risk from weather, and maps reported cases.
 
+![App screenshot](docs/screenshot.png)
+
 ## Tech Stack
-Python, PyTorch, timm (EfficientNet-B0 features), scikit-learn (logistic regression), Streamlit, Open-Meteo API
+Python, PyTorch, timm (fine-tuned EfficientNet-B0), Streamlit, SQLAlchemy, Open-Meteo API
 
 ## Results
-| Test set | Images | Accuracy | Macro F1 |
-|---|---|---|---|
-| Lab photos (PlantVillage) | 1140 | 94.4% | 0.944 |
-| Field photos (PlantDoc) | 236 | 58.5% | 0.584 |
+| Test | Result |
+|---|---|
+| Lab photos (PlantVillage, 1140) | 94.7% accuracy |
+| Field photos (PlantDoc, 236) | 68.2% accuracy |
+| Field leaves accepted by the leaf filter | 89.4% |
+| Non-leaf images rejected (small sample) | 20 of 20 |
+
+Accuracy is measured without the leaf filter.
 
 ## Run Locally
 Needs Python 3.12 or newer.
@@ -20,12 +26,16 @@ python -m venv .venv
 pip install -r requirements.txt
 streamlit run app.py
 ```
+Reports are saved to a local SQLite file. On a cloud host, set `DATABASE_URL` to a Postgres database so they persist.
 
 ## Limitations
-- Low accuracy on field photos: confirm results with an expert.
-- Only trained classes are recognised; non-leaf photos can be mislabelled.
+- About 1 in 3 field photos is misclassified: confirm results with an expert.
+- About 1 in 10 real leaf photos may be rejected by the leaf filter.
+- Only trained crops and diseases are recognised.
 - The weather rule is not field validated.
-- No login or push notifications.
 
 ## Retrain
-Next to this folder, clone [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) as `d` and [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) as `doc`, then run `python train.py` from the project folder.
+Next to this folder, clone [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) as `d` and [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) as `doc`. Then run `python ft.py` followed by `python gate.py` (needs `pip install scikit-image scikit-learn`). `weights.pth` holds the starting pretrained weights.
+
+## License
+MIT

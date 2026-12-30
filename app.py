@@ -1,16 +1,7 @@
-import csv, datetime
-from pathlib import Path
-import joblib, pandas as pd, streamlit as st
-from model import embed
+import streamlit as st
+import store
+from model import predict
 from risk import forecast, level
-
-BASE = Path(__file__).parent
-MODEL_PATH = BASE / "model.joblib"
-REPORTS_PATH = BASE / "reports.csv"
-
-@st.cache_resource
-def load_clf():
-    return joblib.load(MODEL_PATH)
 
 st.title("KrishiRakshak")
 lat = st.number_input("Latitude", -90.0, 90.0, 28.67)
@@ -24,24 +15,28 @@ if st.button("Check 3-day weather risk"):
         st.info("Weather service unavailable.")
 
 if f := st.file_uploader("Leaf photo", ["jpg", "jpeg", "png"]):
-    st.image(f, width=250)
-    m = load_clf()
-    p = m.predict_proba(embed([f]))[0]
-    i = p.argmax()
-    name = m.classes_[i].replace("___", ": ").replace("_", " ")
-    st.subheader(f"{name} ({p[i]:.0%})")
-    if p[i] < 0.7:
-        st.warning("Low confidence: ask an agriculture expert.")
-    elif "healthy" not in name.lower():
-        st.error("Alert: possible disease. Isolate affected leaves and consult an expert.")
-        if st.button("Report to hotspot map"):
-            new = not REPORTS_PATH.exists()
-            with open(REPORTS_PATH, "a", newline="") as out:
-                w = csv.writer(out)
-                if new: w.writerow(["time", "lat", "lon", "disease"])
-                w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), lat, lon, name])
-            st.success("Reported to hotspot map.")
+    try:
+        label, conf = predict(f)
+        st.image(f, width=250)
+    except Exception:
+        st.error("Couldn't read this image.")
+    else:
+        if label is None:
+            st.warning("This doesn't look like a supported leaf. Upload a close, clear photo of one leaf.")
+        else:
+            name = label.replace("___", ": ").replace("_", " ")
+            st.subheader(f"{name} ({conf:.0%})")
+            if conf < 0.7:
+                st.warning("Low confidence: ask an agriculture expert.")
+            elif "healthy" not in name.lower():
+                st.error("Alert: possible disease. Isolate affected leaves and consult an expert.")
+                if st.button("Report to hotspot map"):
+                    if store.add(lat, lon, name):
+                        st.success("Reported to hotspot map.")
+                    else:
+                        st.info("Already reported today.")
 
-if REPORTS_PATH.exists():
+reports = store.all_reports()
+if not reports.empty:
     st.subheader("Reported hotspots")
-    st.map(pd.read_csv(REPORTS_PATH))
+    st.map(reports)
